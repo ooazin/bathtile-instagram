@@ -925,6 +925,7 @@ function upright(src, w, h, style = '') {
 
 const TEMPLATES = {
   singleVideo: () => [s2FullSlide(), sizeCompareSlide(), sgSpecSlide()],
+  singleVideoLay: () => [sgSpaceSlide(), s2FullSlide(), sgSpecSlide()],
   singleStrips: () => [s2CoverSlide(), stripsSlide(), s2FullSlide(), sgSpecSlide()],
   singleMaterial: () => [s2CoverSlide(), matSlide(), s2FullSlide(), s2SpecSlide()],
   singleZoom: () => [s2CoverSlide(), s2ZoomSlide(), s2FullSlide(), s2SpecSlide()],

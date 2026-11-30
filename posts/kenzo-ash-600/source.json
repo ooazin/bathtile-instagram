@@ -1,0 +1,45 @@
+{
+  "slug": "kenzo-ash-600",
+  "template": "singleVideoLay",
+  "collection": "KENZO",
+  "ko": "겐조",
+  "header": "KENZO ASH 600×600",
+  "sourceDir": "D:/4. 타일 이미지, 영상 RGB/KENZO",
+  "colors": [
+    {
+      "productId": 486, "code": "BT-60KN05RJ", "name": "ASH", "face": "페턴/60KN05RJ/60KN05RJ_01.jpg"
+    }
+  ],
+  "accent": { "onLight": "#6f6a62", "onDark": "#cfc6b8" },
+  "assets": [
+    { "file": "600X600/60KN05RJ/墙-60KN05RJ-地-60KN05RJ.jpg", "crop": [600, 0, 4800, 4000], "out": "space-wide.jpg", "h": 900 },
+    { "file": "600X600/60KN05RJ/墙-60KN05RJ-地-60KN05RJ (2).jpg", "crop": [1200, 0, 3200, 4000], "out": "full.jpg" }
+  ],
+  "video": {
+    "fade": 0.8,
+    "title": "KENZO ASH",
+    "line": "600×600",
+    "titleSeconds": 2.2,
+    "logo": "logo-white.png",
+    "shots": [
+      {
+        "type": "grid", "cols": 4, "rows": 5, "gap": 5, "stagger": 0.19, "drop": 0.55, "hold": 0.8, "zoom": [2.6, 1], "rotate": [-14, 0],
+        "faces": [
+          "페턴/60KN05RJ/60KN05RJ_01.jpg", "페턴/60KN05RJ/60KN05RJ_02.jpg", "페턴/60KN05RJ/60KN05RJ_03.jpg",
+          "페턴/60KN05RJ/60KN05RJ_04.jpg", "페턴/60KN05RJ/60KN05RJ_05.jpg", "페턴/60KN05RJ/60KN05RJ_06.jpg",
+          "페턴/60KN05RJ/60KN05RJ_07.jpg", "페턴/60KN05RJ/60KN05RJ_08.jpg", "페턴/60KN05RJ/60KN05RJ_09.jpg",
+          "페턴/60KN05RJ/60KN05RJ_10.jpg", "페턴/60KN05RJ/60KN05RJ_11.jpg", "페턴/60KN05RJ/60KN05RJ_12.jpg",
+          "페턴/60KN05RJ/60KN05RJ_13.jpg", "페턴/60KN05RJ/60KN05RJ_14.jpg", "페턴/60KN05RJ/60KN05RJ_15.jpg", "페턴/60KN05RJ/60KN05RJ_16.jpg",
+          "페턴/60KN05RJ/60KN05RJ_17.jpg", "페턴/60KN05RJ/60KN05RJ_18.jpg", "페턴/60KN05RJ/60KN05RJ_19.jpg", "페턴/60KN05RJ/60KN05RJ_20.jpg"
+        ]
+      },
+      { "file": "600X600/60KN05RJ/地-60KN05RJ.jpg", "from": [1800, 2400, 1440, 1800], "to": [600, 500, 3600, 4500], "seconds": 3.8 }
+    ]
+  },
+  "spaceWide": {
+    "label": "공간",
+    "lines": ["한 장씩 맞물려,", "<em>차분한 회색</em>의 바닥."],
+    "tag": "KENZO ASH 600×600 · 벽, 바닥 시공 이미지"
+  },
+  "caption": "_\nKENZO ASH 600×600\n겐조 그레이\n\n한 장 한 장 결이 다른 면이 맞물려, 넓은 바닥도 단조롭지 않게 채워 주는 KENZO ASH 600×600입니다.\n차분한 회색 돌의 결이 거실과 주방, 상업 공간 바닥에 편안한 무게감을 더해 줍니다.\n\n· 규격 600×600\n· 마감 포세린 무광\n· 포장 1BOX 4pcs / 1.44㎡\n· 품번 BT-60KN05RJ\n\n· 제품 상세 : https://bathtileco.com/BT-porcelain600x600/?idx=486\n\n#벳센타일 #타일 #포세린타일 #600x600 #인테리어자재 #겐조 #스톤타일 #그레이타일"
+}

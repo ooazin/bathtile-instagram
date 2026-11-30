@@ -23,9 +23,9 @@ export async function renderVideo(video, sourceDir, outFile) {
   const shots = [];
   let start = 0;
   for (const s of video.shots) {
-    const img = await loadImage(fs.readFileSync(path.resolve(sourceDir, s.file)));
-    shots.push({ ...s, img, start, end: start + s.seconds });
-    start += s.seconds - fade;
+    const shot = s.type === 'grid' ? await prepareGrid(s, sourceDir, width, height) : { ...s, img: await loadImage(fs.readFileSync(path.resolve(sourceDir, s.file))) };
+    shots.push({ ...shot, start, end: start + shot.seconds });
+    start += shot.seconds - fade;
   }
   const total = start + fade;
   const frames = Math.round(total * fps);
@@ -56,8 +56,12 @@ export async function renderVideo(video, sourceDir, outFile) {
     for (const s of shots) {
       if (t < s.start || t > s.end) continue;
       const p = ease(Math.min(1, (t - s.start) / s.seconds));
-      const [sx, sy, sw, sh] = mix(s.from, s.to, p);
+      const [sx, sy, sw, sh] = s.type === 'grid' ? [] : mix(s.from, s.to, p);
       const fadeIn = s.start === 0 ? 1 : Math.min(1, (t - s.start) / fade);
+      if (s.type === 'grid') {
+        drawGrid(ctx, s, t - s.start, fadeIn, width, height);
+        continue;
+      }
       ctx.globalAlpha = fadeIn;
       ctx.drawImage(s.img, sx, sy, sw, sh, 0, 0, width, height);
     }
@@ -88,4 +92,57 @@ export async function renderVideo(video, sourceDir, outFile) {
   proc.stdin.end();
   await done;
   return { seconds: total, frames };
+}
+
+// Tiles laid one by one into a floor grid, row by row from the top left, like a real installation.
+// Shot: { type: 'grid', faces: [files], cols, rows, gap, stagger, drop, hold, zoom: [from, to], rotate: [deg, deg] }
+// The camera starts close on the first tile and pulls back, turning, until the last tile lands.
+async function prepareGrid(s, sourceDir, width, height) {
+  const { cols = 3, rows = 4, gap = 6, stagger = 0.22, drop = 0.5, hold = 1 } = s;
+  const tile = (width - gap * (cols - 1)) / cols;
+  // Tiles are kept sharp enough for the closest zoom.
+  const big = Math.ceil(tile * Math.max(1.2, (s.zoom?.[0] ?? 1) * 1.15));
+  const tiles = [];
+  for (let i = 0; i < cols * rows; i++) {
+    const img = await loadImage(fs.readFileSync(path.resolve(sourceDir, s.faces[i % s.faces.length])));
+    const c = createCanvas(big, big);
+    c.getContext('2d').drawImage(img, 0, 0, big, big);
+    tiles.push(c);
+  }
+  const top = (height - (tile * rows + gap * (rows - 1))) / 2;
+  return { ...s, cols, rows, gap, stagger, drop, tile, top, tiles, seconds: cols * rows * stagger + drop + hold };
+}
+
+function drawGrid(ctx, s, lt, alpha, width, height) {
+  const [z0, z1] = s.zoom ?? [1.08, 1];
+  const [r0, r1] = s.rotate ?? [0, 0];
+  const laying = s.tiles.length * s.stagger + s.drop;
+  const k = ease(Math.min(1, lt / laying));
+  const z = z0 * (z1 / z0) ** k;
+  const r = ((r0 + (r1 - r0) * k) * Math.PI) / 180;
+  // The view centre glides from the first tile to the middle of the frame.
+  const fx = s.tile / 2 + (width / 2 - s.tile / 2) * k;
+  const fy = s.top + s.tile / 2 + (height / 2 - s.top - s.tile / 2) * k;
+  ctx.save();
+  ctx.translate(width / 2, height / 2);
+  ctx.rotate(r);
+  ctx.scale(z, z);
+  ctx.translate(-fx, -fy);
+  s.tiles.forEach((img, i) => {
+    const p = Math.max(0, Math.min(1, (lt - i * s.stagger) / s.drop));
+    if (p <= 0) return;
+    const e = 1 - (1 - p) ** 3;
+    const col = i % s.cols;
+    const row = Math.floor(i / s.cols);
+    const cx = col * (s.tile + s.gap) + s.tile / 2;
+    const cy = s.top + row * (s.tile + s.gap) + s.tile / 2;
+    const size = s.tile * (1.14 - 0.14 * e);
+    ctx.globalAlpha = alpha * Math.min(1, p * 3);
+    // The shadow shrinks as the tile settles onto the floor.
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = 40 * (1 - e);
+    ctx.shadowOffsetY = 24 * (1 - e);
+    ctx.drawImage(img, cx - size / 2, cy - size / 2, size, size);
+  });
+  ctx.restore();
 }
