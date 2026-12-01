@@ -1,0 +1,38 @@
+{
+  "slug": "kenzo-sand-600",
+  "template": "singleVideoDetail",
+  "collection": "KENZO",
+  "ko": "겐조",
+  "header": "KENZO SAND 600×600",
+  "sourceDir": "D:/4. 타일 이미지, 영상 RGB/KENZO",
+  "colors": [
+    {
+      "productId": 487, "code": "BT-60KN02RJ", "name": "SAND", "face": "페턴/60KN02RJ/60KN02RJ_01.jpg"
+    }
+  ],
+  "accent": { "onLight": "#6f6a62", "onDark": "#cfc6b8" },
+  "assets": [
+    { "file": "600X600/60KN02RJ/墙-地-60KN02RJ (1).jpg", "crop": [1080, 92, 3200, 4000], "out": "full.jpg" },
+    { "file": "600X600/60KN02RJ/地-60KN02RJ (2).jpg", "crop": [0, 400, 3600, 3176], "out": "detail.jpg", "w": 952, "h": 840 }
+  ],
+  "video": {
+    "tone": "light",
+    "fade": 0.7,
+    "title": "KENZO SAND",
+    "line": "600×600",
+    "titleAt": "start",
+    "titleSeconds": 2.6,
+    "logo": "logo-black.png",
+    "shots": [
+      { "file": "페턴/60KN02RJ/60KN02RJ_01.jpg", "from": [900, 800, 640, 800], "to": [250, 0, 2000, 2500], "seconds": 3.2 },
+      { "file": "600X600/60KN02RJ/地-60KN02RJ (3).jpg", "transition": "wipe", "from": [1300, 400, 2560, 3200], "to": [100, 300, 2720, 3400], "seconds": 3.0 },
+      { "file": "600X600/60KN02RJ/墙-地-60KN02RJ (1).jpg", "transition": "wipe", "from": [2600, 1500, 1760, 2200], "to": [300, 500, 2800, 3500], "seconds": 3.6 }
+    ]
+  },
+  "detail": {
+    "label": "벽",
+    "lines": ["바닥에서 벽까지,", "<em>같은 결</em>로 이어지는 욕실."],
+    "body": "밝은 모래빛 위로 잔잔한 돌의 결이 흘러, 벽에 시공해도 공간이 차분하고 넓어 보입니다."
+  },
+  "caption": "_\nKENZO SAND 600×600\n겐조 아이보리\n\n밝은 모래빛 위로 잔잔한 돌의 결이 흐르는 KENZO SAND 600×600입니다.\n바닥과 벽을 같은 결로 이어, 욕실을 한층 따뜻하고 넓게 보여 줍니다.\n\n· 규격 600×600\n· 마감 포세린 무광\n· 포장 1BOX 4pcs / 1.44㎡\n· 품번 BT-60KN02RJ\n\n· 제품 상세 : https://bathtileco.com/BT-porcelain600x600/?idx=487\n\n#벳센타일 #타일 #포세린타일 #600x600 #인테리어자재 #겐조 #스톤타일 #아이보리타일"
+}

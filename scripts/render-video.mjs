@@ -34,6 +34,8 @@ export async function renderVideo(video, sourceDir, outFile) {
   const logo = await loadImage(fs.readFileSync(path.resolve('assets', video.logo ?? 'logo-white.png')));
   const logoW = 84;
   const logoH = (logo.height * logoW) / logo.width;
+  // Light footage takes ink text and a pale shade instead of white text on a dark one.
+  const light = video.tone === 'light';
   const canvas = createCanvas(width, height);
   const ctx = canvas.getContext('2d');
   const proc = spawn(ffmpeg, [
@@ -62,20 +64,38 @@ export async function renderVideo(video, sourceDir, outFile) {
         drawGrid(ctx, s, t - s.start, fadeIn, width, height);
         continue;
       }
+      if (s.transition === 'wipe' && s.start > 0 && fadeIn < 1) {
+        // The next scene slides in from the right behind a thin light edge, like a grout line.
+        const x = width * (1 - ease(fadeIn));
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, 0, width - x, height);
+        ctx.clip();
+        ctx.globalAlpha = 1;
+        ctx.drawImage(s.img, sx, sy, sw, sh, 0, 0, width, height);
+        ctx.restore();
+        ctx.fillStyle = 'rgba(244,242,237,0.9)';
+        ctx.fillRect(x - 1, 0, 3, height);
+        continue;
+      }
       ctx.globalAlpha = fadeIn;
       ctx.drawImage(s.img, sx, sy, sw, sh, 0, 0, width, height);
     }
     if (video.title) {
-      const a = Math.max(0, Math.min(1, (t - (total - (video.titleSeconds ?? 2))) / 0.8));
+      // The title either closes the video or opens it and leaves after titleSeconds.
+      const a = video.titleAt === 'start'
+        ? Math.max(0, Math.min(1, (t - 0.3) / 0.6, ((video.titleSeconds ?? 2) - t) / 0.6))
+        : Math.max(0, Math.min(1, (t - (total - (video.titleSeconds ?? 2))) / 0.8));
       if (a > 0) {
         ctx.globalAlpha = a * 0.35;
         const g = ctx.createLinearGradient(0, height - 420, 0, height);
-        g.addColorStop(0, 'rgba(0,0,0,0)');
-        g.addColorStop(1, 'rgba(0,0,0,1)');
+        const shade = light ? '255,255,255' : '0,0,0';
+        g.addColorStop(0, `rgba(${shade},0)`);
+        g.addColorStop(1, `rgba(${shade},1)`);
         ctx.fillStyle = g;
         ctx.fillRect(0, height - 420, width, 420);
         ctx.globalAlpha = a;
-        ctx.fillStyle = '#f4f2ed';
+        ctx.fillStyle = light ? '#1d1c1a' : '#f4f2ed';
         ctx.font = '60px PretendardLight';
         ctx.fillText(video.title, 64, height - 150);
         if (video.line) {
