@@ -80,6 +80,7 @@ export async function renderVideo(video, sourceDir, outFile) {
       }
       ctx.globalAlpha = fadeIn;
       ctx.drawImage(s.img, sx, sy, sw, sh, 0, 0, width, height);
+      if (s.light) drawLight(ctx, s.light, p, fadeIn, width, height);
     }
     if (video.title) {
       // The title either closes the video or opens it and leaves after titleSeconds.
@@ -97,11 +98,15 @@ export async function renderVideo(video, sourceDir, outFile) {
         ctx.globalAlpha = a;
         ctx.fillStyle = light ? '#1d1c1a' : '#f4f2ed';
         ctx.font = '60px PretendardLight';
-        ctx.fillText(video.title, 64, height - 150);
+        const centred = video.titleAlign === 'center';
+        ctx.textAlign = centred ? 'center' : 'left';
+        const tx = centred ? width / 2 : 64;
+        ctx.fillText(video.title, tx, height - 150);
         if (video.line) {
           ctx.font = '24px PretendardRegular';
-          ctx.fillText(video.line, 64, height - 100);
+          ctx.fillText(video.line, tx, height - 100);
         }
+        ctx.textAlign = 'left';
       }
     }
     ctx.globalAlpha = 0.5;
@@ -115,11 +120,14 @@ export async function renderVideo(video, sourceDir, outFile) {
 }
 
 // Tiles laid one by one into a floor grid, row by row from the top left, like a real installation.
-// Shot: { type: 'grid', faces: [files], cols, rows, gap, stagger, drop, hold, zoom: [from, to], rotate: [deg, deg] }
+// Shot: { type: 'grid', faces: [files], cols, rows, gap, tile?, order?: 'rows' | 'center', stagger, drop, hold,
+//         zoom: [from, to], rotate: [deg, deg], pan?: [[x, y], [x, y]] }
+// tile sets a fixed tile size so the grid can be wider than the frame; it is then centred on the frame.
+// order 'center' lays from the middle outwards. pan moves the view centre between two frame points.
 // The camera starts close on the first tile and pulls back, turning, until the last tile lands.
 async function prepareGrid(s, sourceDir, width, height) {
   const { cols = 3, rows = 4, gap = 6, stagger = 0.22, drop = 0.5, hold = 1 } = s;
-  const tile = (width - gap * (cols - 1)) / cols;
+  const tile = s.tile ?? (width - gap * (cols - 1)) / cols;
   // Tiles are kept sharp enough for the closest zoom.
   const big = Math.ceil(tile * Math.max(1.2, (s.zoom?.[0] ?? 1) * 1.15));
   const tiles = [];
@@ -130,7 +138,16 @@ async function prepareGrid(s, sourceDir, width, height) {
     tiles.push(c);
   }
   const top = (height - (tile * rows + gap * (rows - 1))) / 2;
-  return { ...s, cols, rows, gap, stagger, drop, tile, top, tiles, seconds: cols * rows * stagger + drop + hold };
+  const left = s.tile ? (width - (tile * cols + gap * (cols - 1))) / 2 : 0;
+  // Laying rank of each tile: row by row, or by distance from the middle with a little irregularity.
+  let rank = tiles.map((_, i) => i);
+  if (s.order === 'center') {
+    const mid = [(cols - 1) / 2, (rows - 1) / 2];
+    const dist = (i) => Math.hypot((i % cols) - mid[0], Math.floor(i / cols) - mid[1]) + ((i * 7) % 5) * 0.06;
+    const sorted = [...rank].sort((a, b) => dist(a) - dist(b));
+    rank = rank.map((i) => sorted.indexOf(i));
+  }
+  return { ...s, cols, rows, gap, stagger, drop, tile, top, left, rank, tiles, seconds: cols * rows * stagger + drop + hold };
 }
 
 function drawGrid(ctx, s, lt, alpha, width, height) {
@@ -140,21 +157,25 @@ function drawGrid(ctx, s, lt, alpha, width, height) {
   const k = ease(Math.min(1, lt / laying));
   const z = z0 * (z1 / z0) ** k;
   const r = ((r0 + (r1 - r0) * k) * Math.PI) / 180;
-  // The view centre glides from the first tile to the middle of the frame.
-  const fx = s.tile / 2 + (width / 2 - s.tile / 2) * k;
-  const fy = s.top + s.tile / 2 + (height / 2 - s.top - s.tile / 2) * k;
+  // The view centre glides along the pan, or from the first tile to the middle of the frame.
+  const [[ax, ay], [bx, by]] = s.pan ?? [[s.left + s.tile / 2, s.top + s.tile / 2], [width / 2, height / 2]];
+  const fx = ax + (bx - ax) * k;
+  const fy = ay + (by - ay) * k;
   ctx.save();
   ctx.translate(width / 2, height / 2);
   ctx.rotate(r);
   ctx.scale(z, z);
   ctx.translate(-fx, -fy);
-  s.tiles.forEach((img, i) => {
-    const p = Math.max(0, Math.min(1, (lt - i * s.stagger) / s.drop));
+  // Drawn in laying order so a falling tile stays above the ones already down.
+  const order = s.tiles.map((_, i) => i).sort((x, y) => s.rank[x] - s.rank[y]);
+  order.forEach((i) => {
+    const img = s.tiles[i];
+    const p = Math.max(0, Math.min(1, (lt - s.rank[i] * s.stagger) / s.drop));
     if (p <= 0) return;
     const e = 1 - (1 - p) ** 3;
     const col = i % s.cols;
     const row = Math.floor(i / s.cols);
-    const cx = col * (s.tile + s.gap) + s.tile / 2;
+    const cx = s.left + col * (s.tile + s.gap) + s.tile / 2;
     const cy = s.top + row * (s.tile + s.gap) + s.tile / 2;
     const size = s.tile * (1.14 - 0.14 * e);
     ctx.globalAlpha = alpha * Math.min(1, p * 3);
@@ -164,5 +185,37 @@ function drawGrid(ctx, s, lt, alpha, width, height) {
     ctx.shadowOffsetY = 24 * (1 - e);
     ctx.drawImage(img, cx - size / 2, cy - size / 2, size, size);
   });
+  ctx.restore();
+}
+
+// Daylight passing over the scene: the room sits in soft shade with a window-shaped patch of light
+// drifting across it, and the shade lifts as the shot goes on. It ends on the untouched photo,
+// so the tile is seen as it is.
+// light: { angle: deg, from: x, to: x, band: px, shade: 0-1, panes: n }
+function drawLight(ctx, light, p, alpha, width, height) {
+  const { angle = 20, from = -300, to = width + 300, band = 420, shade = 0.35, panes = 3 } = light;
+  const a = shade * Math.min(1, (1 - p) / 0.35);
+  if (a <= 0) return;
+  const x = from + (to - from) * p;
+  ctx.save();
+  ctx.translate(width / 2, height / 2);
+  ctx.rotate((angle * Math.PI) / 180);
+  ctx.translate(-width / 2, -height / 2);
+  // Shade everywhere except the window patch, which is split by thin frame shadows.
+  const g = ctx.createLinearGradient(x - band, 0, x + band, 0);
+  const tint = (k) => `rgba(38,30,22,${(a * k).toFixed(3)})`;
+  g.addColorStop(0, tint(1));
+  g.addColorStop(0.12, tint(0));
+  for (let n = 1; n < panes; n++) {
+    const c = 0.12 + (0.76 * n) / panes;
+    g.addColorStop(c - 0.03, tint(0));
+    g.addColorStop(c, tint(0.75));
+    g.addColorStop(c + 0.03, tint(0));
+  }
+  g.addColorStop(0.88, tint(0));
+  g.addColorStop(1, tint(1));
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = g;
+  ctx.fillRect(-width, -height, width * 3, height * 3);
   ctx.restore();
 }

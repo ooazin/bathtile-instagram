@@ -1,0 +1,144 @@
+{
+  "slug": "kenzo-cloud-600",
+  "template": "singleVideoDuo",
+  "collection": "KENZO",
+  "ko": "겐조",
+  "header": "KENZO CLOUD 600×600",
+  "sourceDir": "D:/4. 타일 이미지, 영상 RGB/KENZO",
+  "colors": [
+    {
+      "productId": 488,
+      "code": "BT-60KN00RJ",
+      "name": "CLOUD",
+      "face": "페턴/60KN00RJ/60KN00RJ (1).jpg"
+    }
+  ],
+  "accent": {
+    "onLight": "#6f6a62",
+    "onDark": "#cfc6b8"
+  },
+  "assets": [
+    {
+      "file": "600X600/60KN00RJ/地-墙-60KN00RJ  (1).jpg",
+      "crop": [
+        0,
+        0,
+        4799,
+        6000
+      ],
+      "out": "full.jpg"
+    },
+    {
+      "file": "600X600/60KN00RJ/地-60KN00RJ  (2).jpg",
+      "crop": [
+        766,
+        0,
+        2834,
+        4501
+      ],
+      "out": "duo-0.jpg",
+      "w": 466,
+      "h": 740
+    },
+    {
+      "file": "600X600/60KN00RJ/地-60KN00RJ  (3).jpg",
+      "crop": [
+        383,
+        0,
+        2834,
+        4501
+      ],
+      "out": "duo-1.jpg",
+      "w": 466,
+      "h": 740
+    }
+  ],
+  "video": {
+    "tone": "light",
+    "fade": 0.9,
+    "title": "KENZO CLOUD",
+    "line": "600×600",
+    "titleAlign": "center",
+    "titleSeconds": 2.4,
+    "logo": "logo-black.png",
+    "shots": [
+      {
+        "file": "600X600/60KN00RJ/地-60KN00RJ  (2).jpg",
+        "from": [
+          300,
+          1200,
+          2400,
+          3000
+        ],
+        "to": [
+          0,
+          0,
+          3600,
+          4501
+        ],
+        "seconds": 3.2,
+        "light": {
+          "angle": 25,
+          "from": -200,
+          "to": 1300,
+          "band": 480,
+          "shade": 0.42,
+          "panes": 3
+        }
+      },
+      {
+        "file": "600X600/60KN00RJ/地-60KN00RJ  (3).jpg",
+        "from": [
+          1400,
+          300,
+          2160,
+          2700
+        ],
+        "to": [
+          400,
+          0,
+          2880,
+          3600
+        ],
+        "seconds": 3.2,
+        "light": {
+          "angle": -35,
+          "from": 1400,
+          "to": -300,
+          "band": 520,
+          "shade": 0.4,
+          "panes": 4
+        }
+      },
+      {
+        "file": "600X600/60KN00RJ/地-墙-60KN00RJ  (1).jpg",
+        "from": [
+          0,
+          0,
+          4799,
+          6000
+        ],
+        "to": [
+          1100,
+          2300,
+          2560,
+          3200
+        ],
+        "seconds": 4.6
+      }
+    ]
+  },
+  "fullTone": "light",
+  "duo": {
+    "label": "공간",
+    "lines": [
+      "바닥도 벽도,",
+      "<em>맑은 화이트</em>로 가볍게."
+    ],
+    "items": [
+      "바닥 시공",
+      "벽 시공"
+    ]
+  },
+  "caption": "_\nKENZO CLOUD 600×600\n겐조 화이트\n\n맑은 화이트 위로 옅은 돌의 결이 은은하게 번지는 KENZO CLOUD 600×600입니다.\n바닥과 벽 어디에 깔아도 공간을 밝고 가볍게 열어 줍니다.\n\n· 규격 600×600\n· 마감 포세린 무광\n· 포장 1BOX 4pcs / 1.44㎡\n· 품번 BT-60KN00RJ\n\n· 제품 상세 : https://bathtileco.com/BT-porcelain600x600/?idx=488\n\n#벳센타일 #타일 #포세린타일 #600x600 #인테리어자재 #겐조 #스톤타일 #화이트타일"
+}

@@ -918,6 +918,17 @@ function sizeCompareSlide() {
   ${logo('logo-white.png')}`, DARK, PAPER);
 }
 
+// Two tall room views side by side, each with a short caption (duo-0.jpg, duo-1.jpg).
+function duoSlide() {
+  const { label, lines, items } = source.duo;
+  const cells = items.map((text, i) => `<div><img src="duo-${i}.jpg" style="display:block;width:466px;height:740px;object-fit:cover">
+    <div style="margin-top:14px;display:flex;gap:10px;align-items:baseline"><span class="en" style="font-size:15px;font-weight:600;opacity:.6">0${i + 1}</span><span style="font-size:20px;font-weight:500">${text}</span></div></div>`).join('');
+  return page(`${edHeader(PAPER)}
+  <div class="abs" style="left:64px;right:64px;top:112px">${edLabel(label, source.accent.onDark)}${edHeadline(lines, source.accent.onDark)}</div>
+  <div class="abs" style="left:64px;top:350px;display:flex;gap:20px">${cells}</div>
+  ${logo('logo-white.png')}`, DARK, PAPER);
+}
+
 // A 600×1200 face is stored landscape, so it is turned upright here without cropping.
 function upright(src, w, h, style = '') {
   return `<div style="position:relative;width:${w}px;height:${h}px;overflow:hidden;${style}"><img src="${src}" style="position:absolute;left:${(w - h) / 2}px;top:${(h - w) / 2}px;width:${h}px;height:${w}px;transform:rotate(90deg)"></div>`;
@@ -927,6 +938,7 @@ const TEMPLATES = {
   singleVideo: () => [s2FullSlide(), sizeCompareSlide(), sgSpecSlide()],
   singleVideoLay: () => [sgSpaceSlide(), s2FullSlide(), sgSpecSlide()],
   singleVideoDetail: () => [s2FullSlide(), sgDetailSlide(), sgSpecSlide()],
+  singleVideoDuo: () => [s2FullSlide(), duoSlide(), sgSpecSlide()],
   singleStrips: () => [s2CoverSlide(), stripsSlide(), s2FullSlide(), sgSpecSlide()],
   singleMaterial: () => [s2CoverSlide(), matSlide(), s2FullSlide(), s2SpecSlide()],
   singleZoom: () => [s2CoverSlide(), s2ZoomSlide(), s2FullSlide(), s2SpecSlide()],
